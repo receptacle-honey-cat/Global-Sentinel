@@ -1,0 +1,16 @@
+{
+  "name": "multilingual-otp-server",
+  "version": "1.0.0",
+  "description": "Backend service for region multi-language switching with Email & Mobile OTP verification",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "nodemailer": "^6.9.13"
+  }
+}
