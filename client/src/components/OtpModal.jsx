@@ -1,33 +1,63 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mail, ShieldAlert, X, ArrowRight, Loader2, ExternalLink, RefreshCw, CheckCircle2, Info } from 'lucide-react';
-import { LANGUAGES } from '../translations';
+import {
+  X,
+  Lock,
+  Globe,
+  Mail,
+  Clock,
+  ShieldCheck,
+  RotateCcw,
+  Loader2,
+  ExternalLink,
+  CheckCircle2,
+  AlertCircle
+} from 'lucide-react';
 
-export default function OtpModal({ isOpen, onClose, pendingLang, otpSession, t, onVerifyOtp, onResendOtp, isVerifying, errorMessage }) {
+export default function OtpModal({
+  isOpen,
+  onClose,
+  pendingLang,
+  otpSession,
+  t,
+  onVerifyOtp,
+  onResendOtp,
+  isVerifying,
+  errorMessage
+}) {
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
-  const [timeLeft, setTimeLeft] = useState(300); // 5 mins
-  const inputRefs = [useRef(), useRef(), useRef(), useRef(), useRef(), useRef()];
+  const [timeLeft, setTimeLeft] = useState(300); // 5 minutes
+  const inputRefs = useRef([]);
 
-  const targetLangObj = LANGUAGES.find(l => l.code === pendingLang) || LANGUAGES[0];
+  const LANGUAGE_NAMES = {
+    en: 'English 🇺🇸',
+    es: 'Spanish (Español) 🇪🇸',
+    hi: 'Hindi (हिंदी) 🇮🇳',
+    fr: 'French (Français) 🇫🇷',
+    pt: 'Portuguese (Português) 🇵🇹',
+    zh: 'Chinese (中文) 🇨🇳',
+    de: 'German (Deutsch) 🇩🇪',
+    ar: 'Arabic (العربية) 🇸🇦'
+  };
+
+  const targetLangDisplay = LANGUAGE_NAMES[pendingLang] || pendingLang?.toUpperCase() || 'New Language';
 
   useEffect(() => {
     if (isOpen) {
       setDigits(['', '', '', '', '', '']);
       setTimeLeft(300);
-      setTimeout(() => {
-        if (inputRefs[0].current) inputRefs[0].current.focus();
-      }, 150);
+      inputRefs.current[0]?.focus();
     }
-  }, [isOpen, otpSession]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const timer = setInterval(() => {
-      setTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
   }, [isOpen]);
 
-  if (!isOpen || !otpSession) return null;
+  useEffect(() => {
+    let timer;
+    if (isOpen && timeLeft > 0) {
+      timer = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
+    }
+    return () => clearInterval(timer);
+  }, [isOpen, timeLeft]);
+
+  if (!isOpen) return null;
 
   const handleDigitChange = (index, value) => {
     if (!/^\d*$/.test(value)) return;
@@ -35,184 +65,148 @@ export default function OtpModal({ isOpen, onClose, pendingLang, otpSession, t, 
     newDigits[index] = value.slice(-1);
     setDigits(newDigits);
 
-    if (value && index < 5 && inputRefs[index + 1].current) {
-      inputRefs[index + 1].current.focus();
+    if (value && index < 5) {
+      inputRefs.current[index + 1]?.focus();
     }
   };
 
   const handleKeyDown = (index, e) => {
-    if (e.key === 'Backspace' && !digits[index] && index > 0 && inputRefs[index - 1].current) {
-      inputRefs[index - 1].current.focus();
+    if (e.key === 'Backspace' && !digits[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
     }
   };
 
   const handlePaste = (e) => {
     e.preventDefault();
-    const pasteData = e.clipboardData.getData('text').trim();
-    if (/^\d{6}$/.test(pasteData)) {
-      const pastedDigits = pasteData.split('');
-      setDigits(pastedDigits);
-      if (inputRefs[5].current) inputRefs[5].current.focus();
+    const pasted = e.clipboardData.getData('text').trim();
+    if (/^\d{6}$/.test(pasted)) {
+      const split = pasted.split('');
+      setDigits(split);
+      inputRefs.current[5]?.focus();
     }
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const code = digits.join('');
-    if (code.length === 6) {
-      onVerifyOtp(code);
+    const fullOtp = digits.join('');
+    if (fullOtp.length === 6) {
+      onVerifyOtp(fullOtp);
     }
   };
 
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  const formatTimer = (sec) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal-content">
-        
-        {/* Header */}
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ padding: '32px' }}>
+
+        {/* Modal Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <div style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '10px',
-              background: 'rgba(6, 182, 212, 0.15)',
-              border: '1px solid rgba(6, 182, 212, 0.3)',
+              width: 32,
+              height: 32,
+              borderRadius: '8px',
+              background: 'rgba(16, 185, 129, 0.15)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#38bdf8'
+              color: '#34d399'
             }}>
-              <Mail style={{ width: 20, height: 20 }} />
+              <Globe style={{ width: 18, height: 18 }} />
             </div>
-            <div>
-              <h3 style={{ fontSize: '1.15rem', color: '#f8fafc', margin: 0 }}>{t.otpModalTitle}</h3>
-              <span className="badge badge-email" style={{ marginTop: '4px', fontSize: '0.65rem' }}>
-                {otpSession.isRealSmtp ? 'REAL GMAIL INBOX DELIVERY' : 'TEST SMTP MAIL MODE'}
-              </span>
-            </div>
+            <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              Language Update Authorization
+            </span>
           </div>
-          <button 
+
+          <button
             onClick={onClose}
-            style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#64748b',
+              cursor: 'pointer',
+              padding: '6px',
+              borderRadius: '8px'
+            }}
           >
             <X style={{ width: 20, height: 20 }} />
           </button>
         </div>
 
-        {/* Target Language Switch Summary */}
-        <div style={{
-          background: 'rgba(255, 255, 255, 0.03)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: '12px',
-          padding: '12px 16px',
-          marginBottom: '16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between'
-        }}>
-          <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>Target Language:</span>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '1.2rem' }}>{targetLangObj.flag}</span>
-            <span style={{ fontWeight: 700, color: '#f8fafc' }}>{targetLangObj.native} ({targetLangObj.name})</span>
-          </div>
-        </div>
-
-        {/* Subtitle & Recipient Email Box */}
-        <p style={{ fontSize: '0.88rem', color: '#cbd5e1', marginBottom: '8px', lineHeight: 1.5 }}>
-          {t.otpModalSubtitle}
-        </p>
-        <div style={{
-          background: '#1e293b',
-          border: '1px solid #334155',
-          borderRadius: '8px',
-          padding: '10px 14px',
-          fontSize: '0.88rem',
-          color: '#38bdf8',
-          fontFamily: 'var(--font-mono)',
-          fontWeight: 600,
-          marginBottom: '16px',
-          wordBreak: 'break-all',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px'
-        }}>
-          <Mail style={{ width: 16, height: 16, flexShrink: 0 }} />
-          <span>{otpSession.email}</span>
-        </div>
-
-        {/* Delivery Status Explanation Alert */}
-        {otpSession.isRealSmtp ? (
+        {/* Icon & Title */}
+        <div style={{ textAlign: 'center', marginBottom: '22px' }}>
           <div style={{
-            background: 'rgba(16, 185, 129, 0.1)',
+            width: 56,
+            height: 56,
+            borderRadius: '16px',
+            background: 'rgba(16, 185, 129, 0.12)',
             border: '1px solid rgba(16, 185, 129, 0.3)',
-            borderRadius: '10px',
-            padding: '12px',
-            marginBottom: '16px',
-            fontSize: '0.82rem',
-            color: '#34d399',
-            lineHeight: 1.4,
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '8px'
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#10b981',
+            marginBottom: '12px'
           }}>
-            <CheckCircle2 style={{ width: 16, height: 16, flexShrink: 0, marginTop: '2px' }} />
-            <span>
-              OTP dispatched via real Gmail SMTP to <strong>{otpSession.email}</strong>. Please refresh your Gmail inbox & check Spam folder.
-            </span>
+            <Lock style={{ width: 26, height: 26 }} />
           </div>
-        ) : (
-          <div style={{
-            background: 'rgba(56, 189, 248, 0.1)',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
-            borderRadius: '10px',
-            padding: '12px',
-            marginBottom: '16px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px'
-          }}>
-            <div style={{ fontSize: '0.8rem', color: '#7dd3fc', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Info style={{ width: 14, height: 14 }} />
-              <span><strong>Test Email Mode Active:</strong> Click below to open test mail inbox:</span>
-            </div>
-            {otpSession.previewUrl && (
-              <a 
-                href={otpSession.previewUrl} 
-                target="_blank" 
-                rel="noreferrer"
-                style={{
-                  fontSize: '0.85rem',
-                  color: '#fff',
-                  background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                  padding: '8px 14px',
-                  borderRadius: '8px',
-                  fontWeight: 600,
-                  textDecoration: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  boxShadow: '0 4px 12px rgba(2, 132, 199, 0.3)'
-                }}
-              >
-                📬 Open Ethereal Test Inbox <ExternalLink style={{ width: 14, height: 14 }} />
-              </a>
-            )}
-          </div>
-        )}
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ffffff', marginBottom: '6px' }}>
+            {t.langOtpTitle}
+          </h2>
+          <p style={{ fontSize: '0.85rem', color: '#94a3b8', lineHeight: 1.4 }}>
+            {t.langOtpSubtitle}
+          </p>
+        </div>
 
-        {/* Error Banner */}
+        {/* Target Language Card */}
+        <div style={{
+          background: 'rgba(15, 23, 42, 0.85)',
+          border: '1px solid rgba(16, 185, 129, 0.25)',
+          borderRadius: '12px',
+          padding: '14px 18px',
+          marginBottom: '18px'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+            <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>{t.langOtpTarget}</span>
+            <strong style={{ fontSize: '0.95rem', color: '#34d399' }}>{targetLangDisplay}</strong>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Delivery Inbox:</span>
+            <strong style={{ fontSize: '0.85rem', color: '#38bdf8' }}>{otpSession?.email || 'Registered Email'}</strong>
+          </div>
+        </div>
+
+        {/* Security Disclosure (Prompt Requirement: OTP is in inbox, not on website) */}
+        <div style={{
+          background: 'rgba(56, 189, 248, 0.08)',
+          border: '1px dashed rgba(56, 189, 248, 0.3)',
+          borderRadius: '10px',
+          padding: '12px 14px',
+          marginBottom: '20px',
+          fontSize: '0.82rem',
+          color: '#cbd5e1',
+          lineHeight: 1.5,
+          display: 'flex',
+          gap: '10px',
+          alignItems: 'flex-start'
+        }}>
+          <Mail style={{ width: 18, height: 18, color: '#38bdf8', flexShrink: 0, marginTop: '2px' }} />
+          <div>
+            <strong>Check your Gmail / Email Inbox:</strong> A 6-digit one-time code has been sent. To uphold strict security, verification codes are delivered only to your private inbox and are never shown on this screen.
+          </div>
+        </div>
+
+        {/* Error message */}
         {errorMessage && (
           <div style={{
             background: 'rgba(244, 63, 94, 0.15)',
             border: '1px solid rgba(244, 63, 94, 0.3)',
-            color: '#fda4af',
+            color: '#fb7185',
             padding: '10px 14px',
             borderRadius: '10px',
             fontSize: '0.85rem',
@@ -221,83 +215,108 @@ export default function OtpModal({ isOpen, onClose, pendingLang, otpSession, t, 
             alignItems: 'center',
             gap: '8px'
           }}>
-            <ShieldAlert style={{ width: 16, height: 16, flexShrink: 0 }} />
+            <AlertCircle style={{ width: 16, height: 16, flexShrink: 0 }} />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        {/* OTP Input Form */}
+        {/* 6 Digit Input Form */}
         <form onSubmit={handleSubmit}>
-          <div className="otp-digit-container">
-            {digits.map((digit, idx) => (
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '20px' }}>
+            {digits.map((val, idx) => (
               <input
                 key={idx}
-                ref={inputRefs[idx]}
+                ref={(el) => (inputRefs.current[idx] = el)}
                 type="text"
-                maxLength="1"
-                value={digit}
+                inputMode="numeric"
+                maxLength={1}
+                value={val}
                 onChange={(e) => handleDigitChange(idx, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(idx, e)}
                 onPaste={handlePaste}
                 className="otp-digit-input"
+                autoFocus={idx === 0}
               />
             ))}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', fontSize: '0.85rem', color: '#94a3b8' }}>
-            <span>{t.otpExpiringIn} <strong style={{ color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>{formatTime(timeLeft)}</strong></span>
+          {/* Countdown Timer & Resend */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: '0.82rem',
+            color: '#94a3b8',
+            marginBottom: '22px'
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Clock style={{ width: 14, height: 14, color: '#f59e0b' }} />
+              <span>Valid for: <strong style={{ color: '#ffffff' }}>{formatTimer(timeLeft)}</strong></span>
+            </div>
+
             <button
               type="button"
               onClick={onResendOtp}
+              disabled={isVerifying}
               style={{
-                background: 'none',
+                background: 'transparent',
                 border: 'none',
-                color: '#818cf8',
+                color: '#34d399',
                 cursor: 'pointer',
+                fontSize: '0.82rem',
                 fontWeight: 600,
-                display: 'inline-flex',
+                display: 'flex',
                 alignItems: 'center',
                 gap: '4px'
               }}
             >
-              <RefreshCw style={{ width: 12, height: 12 }} /> {t.btnResendOtp}
+              <RotateCcw style={{ width: 12, height: 12 }} />
+              <span>{t.langOtpResendBtn}</span>
             </button>
           </div>
 
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <button
-              type="button"
-              onClick={onClose}
-              className="btn-secondary"
-              style={{ flex: 1, justifyContent: 'center' }}
-            >
-              {t.btnCancel}
-            </button>
-
-            <button
-              type="submit"
-              disabled={digits.join('').length < 6 || isVerifying}
-              className="btn-primary"
-              style={{
-                flex: 2,
-                justifyContent: 'center',
-                opacity: digits.join('').length < 6 || isVerifying ? 0.6 : 1,
-                cursor: digits.join('').length < 6 || isVerifying ? 'not-allowed' : 'pointer'
-              }}
-            >
-              {isVerifying ? (
-                <>
-                  <Loader2 style={{ width: 18, height: 18, animation: 'spin 1s linear infinite' }} />
-                  Verifying...
-                </>
-              ) : (
-                <>
-                  {t.btnVerifyAndSwitch} <ArrowRight style={{ width: 18, height: 18 }} />
-                </>
-              )}
-            </button>
-          </div>
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={isVerifying || digits.join('').length !== 6}
+            className="btn-emerald"
+            style={{ width: '100%', padding: '14px', fontSize: '0.98rem', justifyContent: 'center' }}
+          >
+            {isVerifying ? (
+              <>
+                <Loader2 style={{ width: 18, height: 18, animation: 'spin 1s linear infinite' }} />
+                <span>Verifying Code...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 style={{ width: 18, height: 18 }} />
+                <span>{t.langOtpVerifyBtn}</span>
+              </>
+            )}
+          </button>
         </form>
+
+        {/* Ethereal Test Link Fallback for Developer Inspection */}
+        {otpSession?.previewUrl && (
+          <div style={{
+            marginTop: '16px',
+            textAlign: 'center',
+            background: 'rgba(99, 102, 241, 0.1)',
+            border: '1px dashed rgba(99, 102, 241, 0.4)',
+            borderRadius: '8px',
+            padding: '8px 12px'
+          }}>
+            <a
+              href={otpSession.previewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: '#818cf8', fontSize: '0.78rem', display: 'inline-flex', alignItems: 'center', gap: '5px', textDecoration: 'none', fontWeight: 600 }}
+            >
+              <ExternalLink style={{ width: 12, height: 12 }} />
+              <span>[Dev Test Link] Open Ethereal Test Inbox Preview</span>
+            </a>
+          </div>
+        )}
 
       </div>
     </div>
