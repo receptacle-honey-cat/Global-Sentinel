@@ -73,15 +73,17 @@ The application will be accessible at **http://localhost:3000**
 
 ---
 
-## 🧪 Testing the Requirements
+## 👤 Open User Registration & Sign In
 
-### Default Seed Account:
-- **Email:** `alex.morgan@globalportal.io`
-- **Password:** `password123`
+Any new user can register and use the platform:
+1. Click **"Create Account"** in the top navigation bar.
+2. Enter your **Name**, **Email address**, **Password**, (optional Mobile number), and select your **Default Language**.
+3. Click **"Register & Initialize Session"** to create your account and start your session immediately.
+4. From then on, you can sign in anytime using your registered email and password.
 
-*(Or click **"Create Account"** to register your own email!)*
+---
 
-### Test Scenarios:
+## 🧪 Testing the Security Requirements
 
 1. **Test Microsoft Edge Direct Login:**
    - Open the **Simulator** in the navbar.

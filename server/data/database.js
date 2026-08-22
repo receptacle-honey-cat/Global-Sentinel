@@ -3,53 +3,10 @@ const path = require('path');
 
 const DB_PATH = path.join(__dirname, 'database.json');
 
-// Default initial database state
+// Clean initial database state: no hardcoded users, open registration for all members
 const defaultDb = {
-  users: [
-    {
-      name: "Alex Morgan",
-      email: "alex.morgan@globalportal.io",
-      password: "password123",
-      mobile: "+1 (555) 019-2834",
-      preferredLanguage: "en",
-      createdAt: new Date().toISOString()
-    }
-  ],
-  loginHistory: [
-    {
-      id: "LOG-INIT-001",
-      userEmail: "alex.morgan@globalportal.io",
-      browser: "Microsoft Edge 122.0",
-      os: "Windows 11",
-      deviceCategory: "desktop",
-      ipAddress: "192.168.1.45",
-      status: "SUCCESS_MICROSOFT_DIRECT",
-      reason: "Direct login authorized (Microsoft Edge browser policy)",
-      timestamp: new Date(Date.now() - 3600000 * 24).toISOString()
-    },
-    {
-      id: "LOG-INIT-002",
-      userEmail: "alex.morgan@globalportal.io",
-      browser: "Google Chrome 124.0",
-      os: "Windows 11",
-      deviceCategory: "desktop",
-      ipAddress: "192.168.1.45",
-      status: "SUCCESS_CHROME_2FA",
-      reason: "Identity verified via Email OTP (Google Chrome security policy)",
-      timestamp: new Date(Date.now() - 3600000 * 12).toISOString()
-    },
-    {
-      id: "LOG-INIT-003",
-      userEmail: "alex.morgan@globalportal.io",
-      browser: "Mobile Safari 17.2",
-      os: "iOS 17.2",
-      deviceCategory: "mobile",
-      ipAddress: "103.21.144.92",
-      status: "BLOCKED_MOBILE_TIME",
-      reason: "Access Blocked: Mobile login attempted at 4:15 PM (Outside permitted 10:00 AM - 1:00 PM window)",
-      timestamp: new Date(Date.now() - 3600000 * 4).toISOString()
-    }
-  ]
+  users: [],
+  loginHistory: []
 };
 
 function loadDb() {
@@ -86,14 +43,14 @@ function createUser(userData) {
   const normalized = userData.email.trim().toLowerCase();
   const existing = db.users.find(u => u.email.toLowerCase() === normalized);
   if (existing) {
-    throw new Error('User with this email already exists.');
+    throw new Error('An account with this email already exists. Please sign in.');
   }
 
   const newUser = {
     name: userData.name.trim(),
     email: normalized,
     password: userData.password,
-    mobile: userData.mobile || '+1 (555) 019-2834',
+    mobile: userData.mobile || '',
     preferredLanguage: userData.preferredLanguage || 'en',
     createdAt: new Date().toISOString()
   };
