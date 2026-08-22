@@ -1,4 +1,47 @@
 {
-  "users": [],
-  "loginHistory": []
+  "users": [
+    {
+      "name": "Receptacle Pot",
+      "email": "receptaclepot@gmail.com",
+      "password": "HOCRUX",
+      "mobile": "",
+      "preferredLanguage": "es",
+      "createdAt": "2026-08-22T18:03:34.141Z"
+    }
+  ],
+  "loginHistory": [
+    {
+      "id": "LOG-1787421814144-153",
+      "userEmail": "receptaclepot@gmail.com",
+      "browser": "Google Chrome",
+      "os": "Windows 10",
+      "deviceCategory": "desktop",
+      "ipAddress": "127.0.0.1 (Localhost)",
+      "status": "SUCCESS_REGISTRATION",
+      "reason": "Account created & initial session initiated from Google Chrome",
+      "timestamp": "2026-08-22T18:03:34.144Z"
+    },
+    {
+      "id": "LOG-1787421775975-710",
+      "userEmail": "receptaclepot@gmail.com",
+      "browser": "Google Chrome",
+      "os": "Windows 10",
+      "deviceCategory": "desktop",
+      "ipAddress": "127.0.0.1 (Localhost)",
+      "status": "FAILED_PASSWORD",
+      "reason": "Failed login attempt: Invalid email or password",
+      "timestamp": "2026-08-22T18:02:55.975Z"
+    },
+    {
+      "id": "LOG-1787421735774-621",
+      "userEmail": "receptaclepot@gmail.com",
+      "browser": "Google Chrome",
+      "os": "Windows 10",
+      "deviceCategory": "desktop",
+      "ipAddress": "127.0.0.1 (Localhost)",
+      "status": "FAILED_PASSWORD",
+      "reason": "Failed login attempt: Invalid email or password",
+      "timestamp": "2026-08-22T18:02:15.774Z"
+    }
+  ]
 }
